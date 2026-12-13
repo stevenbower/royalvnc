@@ -103,14 +103,19 @@ private extension VNCConnection {
 
 		let supportedSecurityTypes = supportedTypes.securityTypes
 
+		// Agent Commander fork: prefer standard VNC authentication (type 2) over
+		// Apple Diffie-Hellman (type 30). macOS Screen Sharing offers both, and
+		// upstream picks Apple DH — which authenticates against a macOS account,
+		// not the system-managed VNC password Agent Commander provisions. Picking
+		// VNC auth first lets the managed password connect with no account login.
 		if supportedSecurityTypes.contains(.none) {
 			chosenSecurityType = .none
+		} else if supportedSecurityTypes.contains(.vnc) {
+			chosenSecurityType = .vnc
 		} else if supportedSecurityTypes.contains(.diffieHellman) {
 			chosenSecurityType = .diffieHellman
 		} else if supportedSecurityTypes.contains(.ultraVNCMSLogonII) {
 			chosenSecurityType = .ultraVNCMSLogonII
-		} else if supportedSecurityTypes.contains(.vnc) {
-			chosenSecurityType = .vnc
 		} else if supportedSecurityTypes.contains(.tight) {
 			chosenSecurityType = .tight
 		} else {
